@@ -62,7 +62,7 @@ impl Default for SparkSessionBuilder {
 }
 
 impl SparkSessionBuilder {
-    fn new(connection: &str) -> Self {
+    pub fn new(connection: &str) -> Self {
         let channel_builder = ChannelBuilder::create(connection).unwrap();
 
         Self {
