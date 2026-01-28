@@ -42,8 +42,8 @@ thiserror = { version = "2.0" }
 
 http-body = { version = "1" }
 
-arrow = { version = "55", features = ["prettyprint"] }
-arrow-ipc = { version = "55" }
+arrow = { version = "57", features = ["prettyprint"] }
+arrow-ipc = { version = "57" }
 
 serde_json = { version = "1" }
 
