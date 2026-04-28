@@ -206,6 +206,18 @@ impl DataFrame {
         self.spark_session.client().to_arrow(plan).await
     }
 
+    /// Returns the result of the DataFrame as a `Vec<RecordBatch>` preserving
+    /// the natural batch boundaries from the Spark Connect gRPC stream.
+    ///
+    /// Unlike [`collect`], this does not concatenate all batches into a single
+    /// allocation. Each batch corresponds to one Arrow IPC message from the
+    /// server (typically 4–16 MB), enabling streaming/incremental processing
+    /// of large result sets.
+    pub async fn collect_batches(self) -> Result<Vec<RecordBatch>, SparkError> {
+        let plan = self.plan.plan_root();
+        self.spark_session.client().to_arrow_batches(plan).await
+    }
+
     /// Retrieves the names of all columns in the [DataFrame] as a `Vec<String>`.
     /// The order of the column names in the list reflects their order in the [DataFrame].
     pub async fn columns(self) -> Result<Vec<String>, SparkError> {

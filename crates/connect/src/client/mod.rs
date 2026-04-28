@@ -555,6 +555,23 @@ where
         )?)
     }
 
+    /// Execute a plan and return the raw Arrow RecordBatches without concatenating.
+    ///
+    /// Unlike [`to_arrow`], this preserves the natural batch boundaries from the
+    /// Spark Connect gRPC stream. Each batch corresponds to one Arrow IPC message
+    /// from the server, typically 4–16 MB. This enables streaming processing
+    /// without materializing the entire result set into a single allocation.
+    #[allow(clippy::wrong_self_convention)]
+    pub async fn to_arrow_batches(
+        &mut self,
+        plan: spark::Plan,
+    ) -> Result<Vec<RecordBatch>, SparkError> {
+        let mut req = self.execute_plan_request_with_metadata();
+        req.plan = Some(plan);
+        self.execute_and_fetch(req).await?;
+        Ok(std::mem::take(&mut self.handler.batches))
+    }
+
     #[allow(clippy::wrong_self_convention)]
     pub(crate) async fn to_first_value(&mut self, plan: spark::Plan) -> Result<String, SparkError> {
         let rows = self.to_arrow(plan).await?;
